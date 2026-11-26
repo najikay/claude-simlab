@@ -1,4 +1,5 @@
 import json
+import shlex
 from pathlib import Path
 
 import pytest
@@ -175,7 +176,8 @@ def test_world_processes_run_with_utf8_output(lab):
     )
     m = lab.run("utf")
     assert m["status"] == "done", m["error"]
-    assert "-X utf8" in m["command"] or m["command"].startswith(lab.python)
+    # the manifest keeps the command as typed, with the interpreter path shell-quoted (quoted on Windows)
+    assert "-X utf8" in m["command"] or m["command"].startswith(shlex.quote(lab.python))
 
 
 def test_repeat_and_seeded_campaign_summarise(lab):
